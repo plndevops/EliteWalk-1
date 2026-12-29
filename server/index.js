@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -14,7 +15,7 @@ app.use(cors({
 }));
 app.use(express.json());
 
-const mongoURI = "mongodb+srv://Bharath:bharath123@cluster0.4tbfg.mongodb.net/E-commerce?retryWrites=true&w=majority";
+const mongoURI = process.env.MONGO_URL;
 mongoose.connect(mongoURI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
@@ -23,12 +24,10 @@ mongoose.connect(mongoURI, {
 .catch(err => console.error("MongoDB error:", err));
 
 app.post("/register", async (req, res) => {
-  console.log("Register request received:", req.body);
-  try {
+    try {
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
-      console.error("Missing field:", { name, email, password });
       return res.status(400).json({ success: false, message: "Missing fields" });
     }
 
@@ -38,10 +37,8 @@ app.post("/register", async (req, res) => {
     }
 
     const hashed = await bcrypt.hash(password, 10);
-    console.log("Password hashed");
 
     const newUser = await User.create({ name, email, password: hashed });
-    console.log("New user created:", newUser.email);
 
     return res.status(201).json({ success: true, user: { name: newUser.name, email: newUser.email } });
   } catch (error) {
@@ -51,7 +48,6 @@ app.post("/register", async (req, res) => {
 });
 
 app.post("/login", async (req, res) => {
-  console.log("Login request received:", req.body);
   try {
     const { email, password } = req.body;
 
@@ -70,8 +66,8 @@ app.post("/login", async (req, res) => {
 
 app.get("/", (req, res) => res.send("API is working"));
 
-if (process.env.NODE_ENV !== "production") {
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-}
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 module.exports = app;
